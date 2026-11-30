@@ -1,0 +1,18 @@
+\begin{tabular}{lcccc}
+\toprule
+Method & Sim. test acc. & Real acc. & 95\% CI & $p_{\mathrm{chance}}$ \\
+\midrule
+Features + LR & 72.0 $\pm$ 0.0 & 18.2 $\pm$ 0.0 & [5, 36] & 0.84 \\
+Features + RF & 100.0 $\pm$ 0.0 & 21.8 $\pm$ 3.4 & [7, 39] & 0.68 \\
+Features + XGBoost & 99.9 $\pm$ 0.0 & 13.6 $\pm$ 0.0 & [0, 27] & 0.94 \\
+ResNet1D-18 (source only) & 100.0 $\pm$ 0.0 & 30.9 $\pm$ 7.3 & [16, 47] & 0.30 \\
++ sign canonicalization & -- & 30.9 $\pm$ 7.3 & [16, 47] & 0.30 \\
++ AdaBN & 36.5 $\pm$ 9.8 & 25.9 $\pm$ 4.6 & [10, 43] & 0.48 \\
++ DANN (original BN handling) & 49.2 $\pm$ 11.7 & 25.5 $\pm$ 3.6 & [10, 44] & 0.48 \\
++ DANN (BN frozen) & 100.0 $\pm$ 0.0 & 24.1 $\pm$ 8.4 & [11, 38] & 0.68 \\
++ ADDA & 27.2 $\pm$ 3.4 & 23.6 $\pm$ 9.0 & [15, 33] & 0.68 \\
+\midrule
+Always-majority (EC) & -- & 54.5 & -- & -- \\
+Uniform random & -- & 25.0 & -- & -- \\
+\bottomrule
+\end{tabular}

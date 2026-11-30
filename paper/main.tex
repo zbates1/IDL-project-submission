@@ -1,0 +1,359 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Draft marker; remove before submission.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Simulation-Trained Cyclic Voltammetry Classifiers\\Do Not Transfer to Experimental Data:\\
+\large Input Mismatch, Data Scarcity, and the Limits of Domain Adaptation}
+\author{Zane Bates \and Karl Bates\\[2pt]
+\small Carnegie Mellon University \todo{confirm affiliations, emails}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Deep networks trained on simulated cyclic voltammograms (CVs) classify electrochemical
+reaction mechanisms with near-perfect accuracy on held-out simulations, but their accuracy on
+experimental data is rarely measured. We train a 1D ResNet-18 on 12{,}000 simulated
+multi-scan-rate CVs for four mechanisms (E, EC, ECE, DISP1) and evaluate it, together with
+feature-based classifiers and three unsupervised domain adaptation methods (AdaBN, DANN, ADDA),
+on 22 experimental CVs curated from four publications, the only mechanism-labeled experimental
+data we could assemble. Over 10 seeds the ResNet reaches 100\% on simulated test data but
+30.9\,$\pm$\,7.3\% on experimental data, not significantly above 25\% chance and well below the
+54.5\% of always predicting the majority class; no adaptation method improves on it. A controlled
+stress test shows that the input mismatches present in the experimental set are enough to
+produce a large gap without any simulator error: applied to \emph{simulated} test data, an
+opposite current-sign convention or a reversed sweep reduces accuracy to chance, and a single
+repeated scan rate reduces it to 62--73\%. Only 4 of the 22 experimental samples match the input
+format the model was trained on. We also show that, with so few target samples, choosing
+adaptation checkpoints by real-set accuracy inflates results by 4.5--9.5 points, and that
+adversarial adaptation with shared BatchNorm halves source-domain accuracy. We release the
+curated set, code, and all per-seed predictions, and argue that progress on this task is limited
+by the absence of a raw, multi-scan-rate, mechanism-labeled experimental CV corpus rather than by
+model choice.
+\end{abstract}
+
+\section{Introduction}
+Cyclic voltammetry is the standard first experiment for studying the mechanism of a molecular
+redox reaction. Assigning a mechanism from CVs recorded at several scan rates is done by expert
+inspection and fitting, and is slow and partly subjective. Recent work trains deep networks on
+simulated CVs to automate the assignment: \citet{hoar2022} report 98.5\% accuracy over five
+mechanisms with a ResNet trained on finite-element simulations, and EchemNet
+\cite{hoar2025echemnet} extends the approach to voltammograms with multiple redox events. Both
+evaluate primarily on simulated data; experimental validation is limited to a few illustrative
+systems, without a reported accuracy.
+
+That leaves the practical question open: \emph{how accurate are simulation-trained mechanism
+classifiers on experimental CVs?} Answering it needs labeled experimental data, and this is where
+the field has a gap. Databases of experimental CVs exist \cite{echemdb,duck2026}, but we are not
+aware of a public corpus of raw, multi-scan-rate CVs with mechanism labels.
+
+We assembled what we could: 23 experimental CV sets from four publications (22 in the four
+mechanism classes our simulator supports), combining raw instrument data from one source with
+curves digitized from published figures in the others. On this set we evaluate a
+simulation-trained ResNet-18, three feature-based classifiers, three unsupervised domain
+adaptation (UDA) methods, and few-shot head fine-tuning. Our contributions are:
+\begin{enumerate}
+  \item A 10-seed evaluation on experimental data showing that no method, with or without UDA,
+        is significantly better than chance or approaches the always-majority baseline, despite
+        100\% simulated accuracy (Section~\ref{sec:main}).
+  \item A controlled stress test that applies each input mismatch found in the experimental set
+        to \emph{simulated} test data, separating input-format effects from simulator fidelity
+        (Section~\ref{sec:stress}).
+  \item Two cautions for UDA with very small target sets: selecting checkpoints on the labeled
+        target set inflates results, and adversarial adaptation with shared BatchNorm silently
+        degrades source-domain accuracy (Section~\ref{sec:pitfalls}).
+  \item The curated experimental set with per-curve metadata, the code, and all per-seed,
+        per-curve predictions.
+\end{enumerate}
+
+\section{Related Work}
+\paragraph{Deep learning for CV mechanism analysis.}
+\citet{hoar2022} train ResNet classifiers on finite-element simulations of five mechanisms
+(E, EC, CE, ECE, DISP1) using up to six scan rates, and apply them to six exemplary experimental
+systems. \citet{hoar2025echemnet} detect and classify multiple redox events per voltammogram. Both
+identify the application of simulation-trained models to experimental data as a key open
+challenge. \todo{add any further ML-for-CV work found in a final literature pass}
+
+\paragraph{Experimental CV data.}
+\citet{sheng2024} report an automated platform that recorded 2{,}520 voltammograms of a cobalt
+porphyrin with alkyl halides and publish source data for their figures; it is our only raw
+experimental source. Data infrastructures such as echemdb \cite{echemdb} and DUCK
+\cite{duck2026} organize experimental CV data but do not, to our knowledge, provide mechanism
+labels suitable for training or evaluating classifiers.
+
+\paragraph{Sim-to-real transfer.}
+Domain randomization \cite{tobin2017} widens the simulated distribution so that real data falls
+inside it. UDA methods instead align source and target feature distributions using unlabeled
+target data, through BatchNorm statistics (AdaBN \cite{li2018adabn}), a gradient reversal layer
+(DANN \cite{ganin2015}), or a separately adapted target encoder (ADDA \cite{tzeng2017}). These
+methods assume a target set large enough to estimate its distribution; ours has 22 samples.
+
+\section{Data}
+\subsection{Simulated training data}
+We simulate CVs with ElectroKitty \cite{electrokitty2025} using Butler--Volmer kinetics for four
+mechanisms: E, EC (irreversible follow-up chemical step), ECE, and DISP1 (disproportionation).
+CE was excluded because a boundary-condition issue in the simulator limited the diversity of CE
+shapes. For each sample we draw one parameter set (concentration 0.1--10\,mol\,m$^{-3}$; $k^0$
+log-uniform in $[10^{-2}, 10^{2}]$\,m\,s$^{-1}$, or $[10^{-6}, 10^{-1}]$ for E to include
+quasi-reversible shapes; $E^0 \in [-0.3, 0.3]$\,V; $\alpha \in [0.3, 0.7]$; $D$ log-uniform in
+$[10^{-10}, 10^{-8}]$\,m$^2$\,s$^{-1}$; chemical rate constant log-uniform in
+$[0.1, 10^{3}]$\,s$^{-1}$) and simulate it at six scan rates (0.1, 0.16, 0.25, 0.4, 0.63,
+1.0\,V\,s$^{-1}$). Each trace starts at $E^0 + 0.5$\,V, sweeps cathodically to $E^0 - 0.5$\,V
+and back, and has 500 points; the six traces of a sample are jointly normalized by their maximum
+absolute current. The dataset has 3{,}000 samples per class (12{,}000 total), split 80/10/10 into
+train, validation, and test with a fixed seed.
+
+\subsection{Experimental evaluation data}
+\label{sec:real-data}
+Table~\ref{tab:real} lists the 22 experimental CV sets in our four classes (one further CE set is
+excluded). Eleven come from the source data of \citet{sheng2024}: raw, iR-compensated instrument
+data for CoTPP alone (E) and with alkyl halides (EC). The other eleven were digitized from
+figures in \citet{brown2015}, \citet{hoar2022}, and \citet{sandford2019}, with 25--38 points per
+trace. Labels follow the mechanism assigned in the source publication. Each set was resampled to
+500 points per trace and placed in the model's six scan-rate slots; when a source reported fewer
+than six scan rates, the last available trace was repeated in the remaining slots. The class
+distribution is 12 EC, 7 E, 2 DISP1, and 1 ECE.
+\todo{Resolve before submission: Hoar 2022 Fig.~1 is a schematic of the mechanisms (caption:
+``Five common molecular electrochemical mechanisms included in the DL algorithm''), and Brown
+2015 presents a CV simulator, with only its Fig.~2 marked as experimental. Confirm these 8 sets
+are measurements, or report them as a separate ``literature figures'' group. Sandford 2019
+Fig.~4a is labeled EC$'$ (catalytic) in the source.}
+
+\paragraph{Input-format audit.}
+The model expects six \emph{distinct} traces at scan rates within 0.1--1\,V\,s$^{-1}$, in the
+cathodic-first, reduction-negative sign convention of the simulator. Only 4 of the 22 experimental
+sets meet all of these conditions (group A in Table~\ref{tab:real}). Two more have six distinct
+traces but scan rates outside the training range (group B), six have two to four distinct traces
+(group C), and ten have a single trace repeated in all six slots (group D). The five Hoar~2022
+sets also use a forward-scan-positive normalization, opposite in sign to the simulator.
+
+\begin{table}[t]
+\centering\small
+\caption{Experimental evaluation set. Groups: A, six distinct scan rates within the training
+range; B, six distinct, outside the range; C, two to four distinct; D, one trace repeated in all
+six slots. ``Raw'' marks instrument data rather than digitized figures.}
+\label{tab:real}
+\input{results/table_real.tex}
+\end{table}
+
+\section{Methods}
+\paragraph{Input representation and model.}
+Following \citet{hoar2022}, each of the six traces is split into forward and reverse half-sweeps
+and paired with a constant channel holding the scan rate, giving an $18 \times 250$ input.
+Current channels are z-scored and scan-rate channels min--max scaled using training-set
+statistics; experimental inputs use the same statistics. The classifier is a 1D ResNet-18
+\cite{he2016} (four stages of 64--512 channels, global average pooling, linear head).
+
+\paragraph{Training.}
+AdamW \cite{loshchilov2019} (weight decay $10^{-4}$), a one-cycle schedule peaking at $10^{-3}$,
+batch size 64, label smoothing 0.1, and gradient clipping at 1.0, for up to 30 epochs with early
+stopping on validation accuracy (patience 10). Training augmentations: Gaussian noise
+($\sigma = 0.1$), linear baseline drift ($\pm 0.05$), per-channel scale jitter ($\pm 5\%$),
+circular shifts ($\pm 5$ points), and dropout ($p = 0.05$) and shuffling ($p = 0.1$) of whole
+scan-rate blocks.
+
+\paragraph{Baselines.}
+Random forest, logistic regression, and XGBoost on 59 hand-crafted electrochemical features
+(per-scan-rate peak potentials, currents, separations, and widths, plus scan-rate scaling
+statistics) computed from the same traces; logistic regression uses unscaled features, as in the
+course version of this project, which explains its lower simulated accuracy. We also report an
+always-majority classifier (EC, 12/22 = 54.5\%) and uniform guessing (25\%).
+
+\paragraph{Domain adaptation.}
+All UDA methods start from the trained source model and use the 22 unlabeled experimental inputs
+as the target set (transductive setting). \emph{AdaBN} \cite{li2018adabn} recomputes BatchNorm
+statistics on the target set. \emph{DANN} \cite{ganin2015} adds a two-layer domain discriminator
+behind a gradient reversal layer with the standard $\lambda$ schedule and fine-tunes for 30 epochs
+(backbone learning rate $10^{-5}$, discriminator $10^{-3}$, domain-loss weight 0.3). We run it
+twice: with BatchNorm statistics updated by target batches, as in our original implementation,
+and with BatchNorm frozen. \emph{ADDA} \cite{tzeng2017} trains a target encoder, initialized from
+the source model, against a discriminator for 100 epochs (learning rate $10^{-4}$). For every UDA
+method we report the \emph{final} epoch: no model selection uses real labels.
+
+\paragraph{Sign canonicalization.}
+An oxidative-first CV maps onto the simulator's reductive-first convention under
+$(E, i) \to (-E, -i)$. Because the potential axis is not a model input, this amounts to negating
+the current when the largest first-sweep current is positive. We apply it to the experimental
+inputs of the source model.
+
+\paragraph{Few-shot head fine-tuning.}
+As a reference for what a little labeled real data buys, we retrain only the linear head on one
+labeled experimental CV per class and test on the remaining 18 (20 random splits per seed). The
+single ECE curve is therefore always in the training split.
+
+\paragraph{Stress test.}
+To separate input-format effects from simulator fidelity, we apply each mismatch from
+Section~\ref{sec:real-data} to the simulated test set and re-evaluate the source model: a single
+scan rate repeated in all six slots (0.1 or 1.0\,V\,s$^{-1}$); two scan rates (0.1, then 1.0
+repeated five times, the Hoar~2022 pattern); flipped current sign; time-reversed sweeps; the
+scan-rate channel multiplied by 0.1 or 2 with the curves unchanged; and coarse digitization
+(32 points per trace rounded to two decimals, then re-interpolated). After each change the sample
+is re-normalized by its maximum absolute current, as in the experimental pipeline.
+
+\paragraph{Statistics and reproducibility.}
+Each configuration is run with 10 seeds, which control model initialization, data order, and
+augmentation; the data split is fixed. Runs are deterministic (deterministic cuDNN, no mixed
+precision). We report the mean and standard deviation over seeds; a 95\% bootstrap confidence
+interval from resampling the 22 curves (10{,}000 resamples) of the seed-averaged per-curve
+accuracy; a one-sided exact binomial test of the seed-averaged correct count against 25\% chance
+and against the 54.5\% majority rate; and, per seed, an exact McNemar test against the source
+model.
+
+\section{Results}
+\subsection{No method transfers}
+\label{sec:main}
+Table~\ref{tab:main} gives the main results. The source-only ResNet and two of the three feature
+models reach $\geq$99.9\% on simulated test data. On experimental data the source-only ResNet
+reaches 30.9\,$\pm$\,7.3\% (95\% CI 16--47\%), not significantly above chance ($p = 0.30$) and far
+below the 54.5\% of always predicting EC. Its accuracy varies from 13.6\% to 40.9\% across seeds,
+a spread larger than any difference between methods. The feature-based classifiers are worse
+(13.6--21.8\%). No UDA method improves on the source model: AdaBN, DANN in both variants, and ADDA
+all average 23.6--25.9\%, and in none of the 10 seeds does any of them differ significantly from
+the source model (McNemar $p \geq 0.05$). Sign canonicalization changes individual predictions but
+not mean accuracy.
+
+The models' errors are systematic. Pooled over seeds, the source model predicts EC for only 15\%
+of experimental curves although 55\% are EC, and predicts E for 45\%. Few-shot head fine-tuning
+with one labeled curve per class reaches 34.8\,$\pm$\,12.1\% on the 18 held-out curves, where
+always predicting EC would score 61\%.
+
+\begin{table}[t]
+\centering\small
+\caption{Accuracy (\%) over 10 seeds on simulated test data and on the 22 experimental CVs. The
+confidence interval is a bootstrap over curves; $p_{\mathrm{chance}}$ is a one-sided binomial test
+against 25\%. UDA methods are reported at their final epoch.}
+\label{tab:main}
+\input{results/table_main.tex}
+\end{table}
+
+\subsection{Input mismatches alone produce a large gap}
+\label{sec:stress}
+Table~\ref{tab:stress} and Figure~\ref{fig:stress} show the source model on simulated test data
+altered to match the experimental inputs. A flipped current sign (27.2\%) or a time-reversed sweep
+(24.8\%) reduces accuracy to chance. Replacing the six scan rates with one repeated trace reduces it
+to 61.5--72.5\%, and the two-rate Hoar pattern to 64.1\%. Coarse digitization costs about 10 points
+(89.6\%), and doubling the scan-rate channel 12 points. Sixteen of the 22 experimental sets have
+fewer than six distinct scan rates, a mismatch that alone costs 27--38 points on simulated data
+(one or two rates), and the five Hoar~2022 sets also have the opposite sign convention. These
+losses arise before any difference between simulated and real electrochemistry is taken into
+account. The experimental gap therefore
+cannot be read as a measure of simulator fidelity.
+
+\begin{table}[t]
+\centering\small
+\caption{Source model accuracy (\%) on simulated test data after applying input mismatches found in
+the experimental set (10 seeds).}
+\label{tab:stress}
+\input{results/table_stress.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{results/fig_stress.pdf}
+\caption{Simulated test accuracy of the source model under each input mismatch, mean $\pm$ s.d.\
+over 10 seeds. The dashed line is chance (25\%).}
+\label{fig:stress}
+\end{figure}
+
+\subsection{Where the models are right}
+Figure~\ref{fig:percurve} shows, for each experimental curve, the fraction of seeds in which each
+method is correct. Accuracy is higher on the six sets with six distinct scan rates (groups A and B:
+source model 40\% and 65\%) than on the sets with fewer (groups C and D: 18\% and 28\%), and on raw
+instrument data than on digitized figures (35\% vs.\ 26\%). With 4 and 2 curves in groups A and B,
+these differences are descriptive and not statistically meaningful. The six single-rate EC sets
+(Sheng~2024 Fig.~4c and Sandford~2019 Fig.~4a) are misclassified by nearly every method and seed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{results/fig_per_curve.pdf}
+\caption{Fraction of the 10 seeds in which each method classifies each experimental curve
+correctly. Rows are grouped by input format (A--D, see Table~\ref{tab:real}).}
+\label{fig:percurve}
+\end{figure}
+
+\subsection{Two pitfalls in small-target domain adaptation}
+\label{sec:pitfalls}
+\paragraph{Selecting on target labels.}
+With 22 target samples, real-set accuracy moves by one or two curves between epochs
+(Figure~\ref{fig:dann}). Choosing the epoch with the best real accuracy, which is tempting when the
+labeled target set is the only real data available, raises DANN's reported accuracy from 25.5\% to
+30.0\% with shared BatchNorm and from 24.1\% to 33.6\% with frozen BatchNorm. The course version of
+this project selected DANN checkpoints this way and reported an improvement from 22.7\% to 31.8\%;
+both numbers lie inside the 13.6--40.9\% seed range of the unadapted model.
+
+\paragraph{Shared BatchNorm.}
+When target batches pass through the network in training mode, BatchNorm running statistics drift
+toward the experimental data. After DANN with shared BatchNorm, simulated test accuracy falls from
+100\% to 49.2\,$\pm$\,11.7\%; with BatchNorm frozen it stays at 100\%. AdaBN, which replaces the
+statistics outright, drops simulated accuracy to 36.5\%. Neither change helps on experimental data,
+so the shared-BatchNorm version of DANN behaves as a partial AdaBN that costs source accuracy
+without improving transfer. Source-domain accuracy after adaptation is cheap to monitor and should
+be reported.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\linewidth]{results/fig_dann_selection.pdf}
+\caption{Experimental accuracy during DANN training (shared BatchNorm), per seed (thin) and mean
+(thick). Selecting the best epoch on these labels inflates the reported result.}
+\label{fig:dann}
+\end{figure}
+
+\section{Discussion}
+\paragraph{The bottleneck is data, not the model.}
+Every method we tried, from hand-crafted features to adversarial adaptation, lands between 14\% and
+31\% on experimental data, and the differences between methods are smaller than the variation
+between seeds of the same method. UDA cannot help much here: with 22 target samples spread over four
+classes and four input formats there is no target distribution to align to, and the adversarial
+discriminator has too little to learn from.
+
+\paragraph{Much of the measured gap is an input-format problem.}
+The stress test shows that the mismatches present in the experimental set cost between 10 and 75
+points each on simulated data. Some can be fixed by preprocessing: sign and sweep direction can be
+canonicalized, and the input representation could accept a variable number of scan rates instead of
+fixed slots, which would remove the repeated-trace artifact. Others cannot: a single published CV at
+one scan rate does not contain the scan-rate dependence that separates EC from E, whatever the model.
+Simulator fidelity can only be evaluated once these are controlled.
+
+\paragraph{What a useful dataset would contain.}
+Progress needs a shared corpus of experimental CVs with (i) raw traces rather than figures, (ii) at
+least four to six scan rates per system spanning a decade, (iii) a mechanism label with the evidence
+for it, and (iv) the sign convention, sweep direction, iR compensation, electrode, and
+concentrations. The source-data deposit of \citet{sheng2024}, which provided all of our usable raw
+data, shows that this is practical when authors publish the numbers behind their figures. Automated
+platforms that record thousands of voltammograms per study could provide such a corpus at scale.
+
+\section{Limitations}
+The experimental set is small (22 curves), imbalanced (12 EC), and half of it comes from a single
+raw source; per-class conclusions for DISP1 (2 curves) and ECE (1 curve) are not possible. Half of
+the curves are digitized from figures, and labels are those assigned by the source publications.
+We study one simulator, one architecture family, and one input representation with fixed scan-rate
+slots; a representation that handles a variable number of scan rates, or a simulator configured to
+match each experiment's protocol, could narrow the gap. Our domain adaptation hyperparameters follow
+our original implementation and were not tuned, since tuning would require held-out labeled real
+data that we do not have.
+
+\section{Conclusion}
+A CV mechanism classifier that is perfect on simulated data is no better than chance on the
+experimental data we could assemble, and standard domain adaptation does not change that. Much of
+the gap comes from mismatches between how experimental CVs are reported and the input the model
+expects, and the rest cannot be measured until a raw, multi-scan-rate, mechanism-labeled
+experimental dataset exists. We release our curated set and per-curve predictions as a starting
+point.
+
+\paragraph{Code and data.} \todo{repository URL; license terms for digitized curves and for the
+Sheng et al.\ source data.}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

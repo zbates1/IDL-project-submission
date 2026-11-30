@@ -1,0 +1,250 @@
+  seed 0 source_only      sim=1.0000 real=0.3182
+  seed 0 stress {'clean': 1.0, 'single_rate_0.1': 0.7633333333333333, 'single_rate_1.0': 0.6858333333333333, 'two_rates': 0.7075, 'sign_flip': 0.33416666666666667, 'time_reversed': 0.245, 'rate_label_x0.1': 1.0, 'rate_label_x2': 0.7691666666666667, 'digitized_32pt': 0.8925}
+  seed 0 canonical_sign real=0.3182
+  seed 0 adabn            sim=0.3742 real=0.3182
+  seed 0 dann             sim=0.7017 real=0.2273
+  seed 0 dann_bnfrozen    sim=1.0000 real=0.2727
+  seed 0 adda             sim=0.2733 real=0.3182
+  seed 0 few_shot mean=0.3861
+  seed 0 features_random_forest real=0.2273
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 0 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [22:00:24] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 0 features_xgboost real=0.1364
+seed 0 done in 1055s -> D:\repos\IDL-project-submission\paper\results\seed0.json
+  seed 1 source_only      sim=1.0000 real=0.4091
+  seed 1 stress {'clean': 1.0, 'single_rate_0.1': 0.7658333333333334, 'single_rate_1.0': 0.6741666666666667, 'two_rates': 0.6666666666666666, 'sign_flip': 0.2633333333333333, 'time_reversed': 0.24916666666666668, 'rate_label_x0.1': 1.0, 'rate_label_x2': 0.7583333333333333, 'digitized_32pt': 0.8933333333333333}
+  seed 1 canonical_sign real=0.4091
+  seed 1 adabn            sim=0.4975 real=0.1818
+  seed 1 dann             sim=0.5817 real=0.2273
+  seed 1 dann_bnfrozen    sim=1.0000 real=0.2273
+  seed 1 adda             sim=0.2308 real=0.3182
+  seed 1 few_shot mean=0.3056
+  seed 1 features_random_forest real=0.2273
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 1 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [22:18:05] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 1 features_xgboost real=0.1364
+seed 1 done in 1060s -> D:\repos\IDL-project-submission\paper\results\seed1.json
+  seed 2 source_only      sim=0.9992 real=0.3636
+  seed 2 stress {'clean': 0.9991666666666666, 'single_rate_0.1': 0.765, 'single_rate_1.0': 0.6116666666666667, 'two_rates': 0.495, 'sign_flip': 0.26416666666666666, 'time_reversed': 0.24333333333333335, 'rate_label_x0.1': 0.8058333333333333, 'rate_label_x2': 0.9416666666666667, 'digitized_32pt': 0.9008333333333334}
+  seed 2 canonical_sign real=0.3636
+  seed 2 adabn            sim=0.2308 real=0.2727
+  seed 2 dann             sim=0.3992 real=0.2727
+  seed 2 dann_bnfrozen    sim=1.0000 real=0.3636
+  seed 2 adda             sim=0.2617 real=0.3182
+  seed 2 few_shot mean=0.3361
+  seed 2 features_random_forest real=0.2727
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 2 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [22:34:50] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 2 features_xgboost real=0.1364
+seed 2 done in 1006s -> D:\repos\IDL-project-submission\paper\results\seed2.json
+  seed 3 source_only      sim=1.0000 real=0.3182
+  seed 3 stress {'clean': 1.0, 'single_rate_0.1': 0.6825, 'single_rate_1.0': 0.42, 'two_rates': 0.675, 'sign_flip': 0.3258333333333333, 'time_reversed': 0.2708333333333333, 'rate_label_x0.1': 1.0, 'rate_label_x2': 0.9033333333333333, 'digitized_32pt': 0.9}
+  seed 3 canonical_sign real=0.3182
+  seed 3 adabn            sim=0.3525 real=0.2727
+  seed 3 dann             sim=0.5725 real=0.2273
+  seed 3 dann_bnfrozen    sim=1.0000 real=0.2273
+  seed 3 adda             sim=0.2700 real=0.2727
+  seed 3 few_shot mean=0.3167
+  seed 3 features_random_forest real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 3 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [22:52:10] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 3 features_xgboost real=0.1364
+seed 3 done in 1040s -> D:\repos\IDL-project-submission\paper\results\seed3.json
+  seed 4 source_only      sim=1.0000 real=0.3636
+  seed 4 stress {'clean': 1.0, 'single_rate_0.1': 0.7508333333333334, 'single_rate_1.0': 0.6558333333333334, 'two_rates': 0.6716666666666666, 'sign_flip': 0.26416666666666666, 'time_reversed': 0.245, 'rate_label_x0.1': 1.0, 'rate_label_x2': 1.0, 'digitized_32pt': 0.8925}
+  seed 4 canonical_sign real=0.3636
+  seed 4 adabn            sim=0.4292 real=0.2727
+  seed 4 dann             sim=0.5583 real=0.2273
+  seed 4 dann_bnfrozen    sim=1.0000 real=0.1364
+  seed 4 adda             sim=0.2458 real=0.2273
+  seed 4 few_shot mean=0.3694
+  seed 4 features_random_forest real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 4 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [23:09:31] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 4 features_xgboost real=0.1364
+seed 4 done in 1041s -> D:\repos\IDL-project-submission\paper\results\seed4.json
+  seed 5 source_only      sim=1.0000 real=0.2727
+  seed 5 stress {'clean': 1.0, 'single_rate_0.1': 0.7458333333333333, 'single_rate_1.0': 0.6658333333333334, 'two_rates': 0.7083333333333334, 'sign_flip': 0.26416666666666666, 'time_reversed': 0.24416666666666667, 'rate_label_x0.1': 0.8941666666666667, 'rate_label_x2': 1.0, 'digitized_32pt': 0.89}
+  seed 5 canonical_sign real=0.2727
+  seed 5 adabn            sim=0.3925 real=0.2727
+  seed 5 dann             sim=0.4825 real=0.2727
+  seed 5 dann_bnfrozen    sim=1.0000 real=0.1818
+  seed 5 adda             sim=0.2617 real=0.0909
+  seed 5 few_shot mean=0.3694
+  seed 5 features_random_forest real=0.2273
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 5 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [23:26:47] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 5 features_xgboost real=0.1364
+seed 5 done in 1036s -> D:\repos\IDL-project-submission\paper\results\seed5.json
+  seed 6 source_only      sim=1.0000 real=0.2727
+  seed 6 stress {'clean': 1.0, 'single_rate_0.1': 0.505, 'single_rate_1.0': 0.4925, 'two_rates': 0.5008333333333334, 'sign_flip': 0.415, 'time_reversed': 0.245, 'rate_label_x0.1': 0.99, 'rate_label_x2': 0.9216666666666666, 'digitized_32pt': 0.9025}
+  seed 6 canonical_sign real=0.2727
+  seed 6 adabn            sim=0.2308 real=0.3182
+  seed 6 dann             sim=0.2783 real=0.3182
+  seed 6 dann_bnfrozen    sim=1.0000 real=0.2727
+  seed 6 adda             sim=0.2642 real=0.1364
+  seed 6 few_shot mean=0.3417
+  seed 6 features_random_forest real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 6 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [23:43:36] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 6 features_xgboost real=0.1364
+seed 6 done in 1009s -> D:\repos\IDL-project-submission\paper\results\seed6.json
+  seed 7 source_only      sim=0.9992 real=0.3636
+  seed 7 stress {'clean': 0.9991666666666666, 'single_rate_0.1': 0.74, 'single_rate_1.0': 0.58, 'two_rates': 0.5691666666666667, 'sign_flip': 0.26416666666666666, 'time_reversed': 0.245, 'rate_label_x0.1': 0.855, 'rate_label_x2': 0.9291666666666667, 'digitized_32pt': 0.9075}
+  seed 7 canonical_sign real=0.3636
+  seed 7 adabn            sim=0.2308 real=0.2727
+  seed 7 dann             sim=0.3575 real=0.3182
+  seed 7 dann_bnfrozen    sim=1.0000 real=0.3636
+  seed 7 adda             sim=0.2433 real=0.0909
+  seed 7 few_shot mean=0.3639
+  seed 7 features_random_forest real=0.2727
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 7 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [00:00:24] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 7 features_xgboost real=0.1364
+seed 7 done in 1008s -> D:\repos\IDL-project-submission\paper\results\seed7.json
+  seed 8 source_only      sim=1.0000 real=0.2727
+  seed 8 stress {'clean': 1.0, 'single_rate_0.1': 0.7658333333333334, 'single_rate_1.0': 0.6783333333333333, 'two_rates': 0.7, 'sign_flip': 0.060833333333333336, 'time_reversed': 0.245, 'rate_label_x0.1': 1.0, 'rate_label_x2': 0.9458333333333333, 'digitized_32pt': 0.8925}
+  seed 8 canonical_sign real=0.2727
+  seed 8 adabn            sim=0.4967 real=0.2273
+  seed 8 dann             sim=0.5100 real=0.2273
+  seed 8 dann_bnfrozen    sim=1.0000 real=0.2727
+  seed 8 adda             sim=0.3517 real=0.3182
+  seed 8 few_shot mean=0.3556
+  seed 8 features_random_forest real=0.2273
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 8 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [00:17:47] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 8 features_xgboost real=0.1364
+seed 8 done in 1043s -> D:\repos\IDL-project-submission\paper\results\seed8.json
+  seed 9 source_only      sim=1.0000 real=0.1364
+  seed 9 stress {'clean': 1.0, 'single_rate_0.1': 0.7691666666666667, 'single_rate_1.0': 0.6808333333333333, 'two_rates': 0.7125, 'sign_flip': 0.26166666666666666, 'time_reversed': 0.245, 'rate_label_x0.1': 0.9933333333333333, 'rate_label_x2': 0.6216666666666667, 'digitized_32pt': 0.8891666666666667}
+  seed 9 canonical_sign real=0.1364
+  seed 9 adabn            sim=0.4167 real=0.1818
+  seed 9 dann             sim=0.4825 real=0.2273
+  seed 9 dann_bnfrozen    sim=1.0000 real=0.0909
+  seed 9 adda             sim=0.3142 real=0.2727
+  seed 9 few_shot mean=0.3361
+  seed 9 features_random_forest real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  seed 9 features_logistic real=0.1818
+D:\repos\IDL-project-submission\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [00:35:27] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+  seed 9 features_xgboost real=0.1364
+seed 9 done in 1060s -> D:\repos\IDL-project-submission\paper\results\seed9.json
